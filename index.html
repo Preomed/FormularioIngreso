@@ -48,6 +48,9 @@
         /* Estilos checkbox de tabla */
         .checkbox-inline { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: normal; margin-top: 8px; color: #555; cursor: pointer; }
         .checkbox-inline input { width: auto; cursor: pointer; }
+
+        /* Estilo para campos autocompletados y bloqueados */
+        .campo-bloqueado { background-color: #e9ecef !important; color: #495057 !important; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -626,6 +629,65 @@
             alerta.innerText = 'Error de conexión: ' + err.message;
             progressBar.style.width = '0%';
         });
+    });
+
+    // ==========================================
+    // AUTOCOMPLETADO DESDE CARTA OFERTA (?id=...)
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        const idOferta = params.get('id');
+        if (!idOferta) return;
+
+        const apiOfertaURL = 'https://script.google.com/macros/s/AKfycbyBbDiTL4QBhHyR6muKQB9K4KbX-Zl4PWLg3C0i5b4K-z_NF57ok0AuBYhd80GfEHYfbg/exec?formato=json&id=' + encodeURIComponent(idOferta);
+
+        const asignarYBloqInput = (idElemento, valor) => {
+            if (!valor) return;
+            const el = document.getElementById(idElemento);
+            if (el) {
+                el.value = valor;
+                el.readOnly = true;
+                el.classList.add('campo-bloqueado');
+            }
+        };
+
+        const asignarYBloqSelect = (idElemento, valor) => {
+            if (!valor) return;
+            const sel = document.getElementById(idElemento);
+            if (!sel) return;
+            
+            let existe = Array.from(sel.options).some(opt => opt.value === valor);
+            if (!existe) {
+                const nuevaOpt = document.createElement('option');
+                nuevaOpt.value = valor;
+                nuevaOpt.textContent = valor;
+                sel.appendChild(nuevaOpt);
+            }
+            sel.value = valor;
+            sel.disabled = true;
+            sel.classList.add('campo-bloqueado');
+        };
+
+        fetch(apiOfertaURL)
+            .then(res => res.json())
+            .then(datos => {
+                if (!datos.encontrado) return;
+
+                asignarYBloqInput('correo', datos.correo ? datos.correo.toString().trim().toLowerCase() : '');
+                asignarYBloqInput('fechaIngreso', datos.fechaIngreso);
+                asignarYBloqSelect('plazoContrato', datos.plazoContrato || 'Plazo Fijo');
+                asignarYBloqSelect('sucursal', datos.sucursal);
+                asignarYBloqSelect('cargo', datos.cargo);
+                asignarYBloqSelect('jornada', datos.jornada);
+
+                if (datos.sueldo) {
+                    const sueldoNum = parseInt(datos.sueldo.toString().replace(/\D/g, ''), 10);
+                    if (!isNaN(sueldoNum)) {
+                        asignarYBloqInput('sueldo', '$ ' + sueldoNum.toLocaleString('es-CL'));
+                    }
+                }
+            })
+            .catch(err => console.error('No se pudieron precargar los datos de la oferta:', err));
     });
 </script>
 </body>
