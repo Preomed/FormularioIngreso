@@ -21,6 +21,7 @@
         input, select { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; box-sizing: border-box; width: 100%; }
         .doc-table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #f9f9f9; }
         .doc-table td { padding: 12px; border: 1px solid #eee; font-size: 14px; }
+        .doc-subtext { display: block; font-size: 12px; color: #666; margin-top: 4px; font-weight: normal; }
         .optional-tag { font-size: 11px; color: #0056b3; background: #e7f0ff; padding: 2px 6px; border-radius: 4px; margin-left: 5px; font-weight: normal; }
         .required-star { color: red; margin-left: 3px; }
         .icon { font-size: 20px; width: 30px; }
@@ -267,7 +268,23 @@
             <tr><td class="icon">⚖️</td><td>Certificado de Antecedentes para fines especiales <span class="required-star">*</span></td><td><input type="file" id="f_antecedentes" accept=".pdf,.png,.jpg" required></td></tr>
             <tr><td class="icon">🏠</td><td>Comprobante de domicilio <span class="required-star">*</span></td><td><input type="file" id="f_domicilio" accept=".pdf,.png,.jpg" required></td></tr>
             <tr><td class="icon">🎓</td><td>Certificado de Título Profesional o Certificado de Estudios <span class="required-star">*</span></td><td><input type="file" id="f_titulo" accept=".pdf,.png,.jpg" required></td></tr>
-            <tr><td class="icon">💼</td><td>Carta Oferta Firmada <span class="optional-tag">Opcional</span></td><td><input type="file" id="f_carta" accept=".pdf,.png,.jpg"></td></tr>
+            <tr><td class="icon">💼</td><td>Carta Oferta Firmada <span class="required-star">*</span></td><td><input type="file" id="f_carta" accept=".pdf,.png,.jpg" required></td></tr>
+            <tr>
+                <td class="icon">✉️</td>
+                <td>
+                    Carta de recomendación <span class="required-star">*</span>
+                    <span class="doc-subtext">Incluir datos de contacto (teléfono y e-mail) de anterior jefatura</span>
+                </td>
+                <td><input type="file" id="f_recomendacion" accept=".pdf,.png,.jpg" required></td>
+            </tr>
+            <tr>
+                <td class="icon">📑</td>
+                <td>
+                    Acreditación de término laboral <span class="required-star">*</span>
+                    <span class="doc-subtext">Último finiquito o carta de aviso de término de contrato</span>
+                </td>
+                <td><input type="file" id="f_termino" accept=".pdf,.png,.jpg" required></td>
+            </tr>
         </table>
 
         <div class="auth-box">
@@ -570,7 +587,19 @@
             files: {}
         };
 
-        const fileIds = { afp:'f_afp', salud:'f_salud', cedula:'f_cedula', cv:'f_cv', vacunas:'f_vacunas', antecedentes:'f_antecedentes', domicilio:'f_domicilio', titulo:'f_titulo', carta:'f_carta' };
+        const fileIds = {
+            afp: 'f_afp',
+            salud: 'f_salud',
+            cedula: 'f_cedula',
+            cv: 'f_cv',
+            vacunas: 'f_vacunas',
+            antecedentes: 'f_antecedentes',
+            domicilio: 'f_domicilio',
+            titulo: 'f_titulo',
+            carta: 'f_carta',
+            recomendacion: 'f_recomendacion',
+            termino: 'f_termino'
+        };
         
         const activeFiles = Object.keys(fileIds).filter(key => document.getElementById(fileIds[key]).files.length > 0);
         let filesProcessed = 0;
