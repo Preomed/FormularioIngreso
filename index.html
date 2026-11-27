@@ -268,20 +268,35 @@
             <tr><td class="icon">⚖️</td><td>Certificado de Antecedentes para fines especiales <span class="required-star">*</span></td><td><input type="file" id="f_antecedentes" accept=".pdf,.png,.jpg" required></td></tr>
             <tr><td class="icon">🏠</td><td>Comprobante de domicilio <span class="required-star">*</span></td><td><input type="file" id="f_domicilio" accept=".pdf,.png,.jpg" required></td></tr>
             <tr><td class="icon">🎓</td><td>Certificado de Título Profesional o Certificado de Estudios <span class="required-star">*</span></td><td><input type="file" id="f_titulo" accept=".pdf,.png,.jpg" required></td></tr>
-            <tr><td class="icon">💼</td><td>Carta Oferta Firmada <span class="required-star">*</span></td><td><input type="file" id="f_carta" accept=".pdf,.png,.jpg" required></td></tr>
+            <tr>
+                <td class="icon">💼</td>
+                <td>
+                    Carta Oferta Firmada <span id="star_carta" class="required-star">*</span>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="check_no_carta"> Sin Carta Oferta
+                    </label>
+                </td>
+                <td><input type="file" id="f_carta" accept=".pdf,.png,.jpg" required></td>
+            </tr>
             <tr>
                 <td class="icon">✉️</td>
                 <td>
-                    Carta de recomendación <span class="required-star">*</span>
+                    Carta de recomendación <span id="star_recomendacion" class="required-star">*</span>
                     <span class="doc-subtext">Incluir datos de contacto (teléfono y e-mail) de anterior jefatura</span>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="check_no_recomendacion"> Primer Contrato de Trabajo
+                    </label>
                 </td>
                 <td><input type="file" id="f_recomendacion" accept=".pdf,.png,.jpg" required></td>
             </tr>
             <tr>
                 <td class="icon">📑</td>
                 <td>
-                    Acreditación de término laboral <span class="required-star">*</span>
+                    Acreditación de término laboral <span id="star_termino" class="required-star">*</span>
                     <span class="doc-subtext">Último finiquito o carta de aviso de término de contrato</span>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="check_no_termino"> Primer Contrato de Trabajo
+                    </label>
                 </td>
                 <td><input type="file" id="f_termino" accept=".pdf,.png,.jpg" required></td>
             </tr>
@@ -308,35 +323,28 @@
 </div>
 
 <script>
-    document.getElementById('check_no_afp').addEventListener('change', function() {
-        const fileInput = document.getElementById('f_afp');
-        const star = document.getElementById('star_afp');
-        if(this.checked) {
-            fileInput.required = false;
-            fileInput.disabled = true;
-            fileInput.value = ''; 
-            star.style.display = 'none';
-        } else {
-            fileInput.required = true;
-            fileInput.disabled = false;
-            star.style.display = 'inline';
-        }
-    });
+    function configurarCheckboxOpcional(checkId, fileId, starId) {
+        document.getElementById(checkId).addEventListener('change', function() {
+            const fileInput = document.getElementById(fileId);
+            const star = document.getElementById(starId);
+            if (this.checked) {
+                fileInput.required = false;
+                fileInput.disabled = true;
+                fileInput.value = '';
+                star.style.display = 'none';
+            } else {
+                fileInput.required = true;
+                fileInput.disabled = false;
+                star.style.display = 'inline';
+            }
+        });
+    }
 
-    document.getElementById('check_no_salud').addEventListener('change', function() {
-        const fileInput = document.getElementById('f_salud');
-        const star = document.getElementById('star_salud');
-        if(this.checked) {
-            fileInput.required = false;
-            fileInput.disabled = true;
-            fileInput.value = ''; 
-            star.style.display = 'none';
-        } else {
-            fileInput.required = true;
-            fileInput.disabled = false;
-            star.style.display = 'inline';
-        }
-    });
+    configurarCheckboxOpcional('check_no_afp', 'f_afp', 'star_afp');
+    configurarCheckboxOpcional('check_no_salud', 'f_salud', 'star_salud');
+    configurarCheckboxOpcional('check_no_carta', 'f_carta', 'star_carta');
+    configurarCheckboxOpcional('check_no_recomendacion', 'f_recomendacion', 'star_recomendacion');
+    configurarCheckboxOpcional('check_no_termino', 'f_termino', 'star_termino');
 
     const horariosPorSucursal = {
         "Preomed Antofagasta Centro": [
@@ -640,10 +648,14 @@
                     inputTelefono.value = "+56 9 ";
                     inputSueldo.value = "$ ";
                     selectJornada.innerHTML = '<option value="">-- Seleccione Sucursal Primero --</option>'; 
-                    document.getElementById('f_afp').disabled = false;
-                    document.getElementById('f_salud').disabled = false;
-                    document.getElementById('star_afp').style.display = 'inline';
-                    document.getElementById('star_salud').style.display = 'inline';
+                    ['f_afp', 'f_salud', 'f_carta', 'f_recomendacion', 'f_termino'].forEach(id => {
+                        const el = document.getElementById(id);
+                        el.disabled = false;
+                        el.required = true;
+                    });
+                    ['star_afp', 'star_salud', 'star_carta', 'star_recomendacion', 'star_termino'].forEach(id => {
+                        document.getElementById(id).style.display = 'inline';
+                    });
                     progressBar.style.width = '0%';
                 } else { throw new Error(res.error); }
             }, 600);
